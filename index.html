@@ -3,28 +3,39 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>50-Item Proctored Examination</title>
+  <title>KCP Portal — Proctored Examination &amp; Live Faculty Dashboard</title>
   <style>
     :root {
       --bg: #0b1120;
       --surface: #131c31;
       --surface-alt: #1e293b;
+      --input-bg: #0f172a;
       --text: #f8fafc;
       --muted: #94a3b8;
       --primary: #3b82f6;
       --primary-hover: #2563eb;
+      --coral: #ef4444;
+      --coral-hover: #dc2626;
       --danger: #ef4444;
       --danger-bg: rgba(239, 68, 68, 0.16);
       --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.16);
       --success: #10b981;
-      --border: #293548;
+      --success-bg: rgba(16, 185, 129, 0.15);
+      --border: #263248;
     }
 
-    /* Completely disable all word/text selection across the entire exam */
     *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+    }
+
+    /* Strictly disable all text/word selection ONLY when Student Exam is active */
+    body.exam-locked,
+    body.exam-locked *,
+    body.exam-locked *::before,
+    body.exam-locked *::after {
       -webkit-user-select: none !important;
       -moz-user-select: none !important;
       -ms-user-select: none !important;
@@ -46,11 +57,258 @@
       flex-direction: column;
       overflow-x: hidden;
       overscroll-behavior: none;
+    }
+
+    body.exam-locked {
       touch-action: pan-y;
     }
 
-    /* Sticky Top Proctoring Bar */
-    header {
+    .hidden {
+      display: none !important;
+    }
+
+    /* =====================================================================
+       1. KCP PORTAL LOGIN VIEW
+    ===================================================================== */
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 16px;
+      position: relative;
+      background: radial-gradient(circle at top, #131f38 0%, var(--bg) 65%);
+    }
+
+    .portal-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .portal-crest {
+      width: 74px;
+      height: 78px;
+      margin: 0 auto 12px;
+      display: block;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+    }
+
+    .portal-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .portal-subtitle {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+    }
+
+    .role-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.45);
+    }
+
+    .role-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--muted);
+      padding: 15px 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .role-tab:hover {
+      color: var(--text);
+    }
+
+    .role-tab.active {
+      color: var(--coral);
+      border-bottom-color: var(--coral);
+      background: rgba(239, 68, 68, 0.04);
+    }
+
+    .login-body {
+      padding: 22px 24px 24px;
+    }
+
+    .first-time-toggle {
+      background: none;
+      border: none;
+      color: var(--coral);
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .first-time-box {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 13px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+
+    .first-time-box code {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.12);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 7px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .form-input {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .form-input::placeholder {
+      color: #64748b;
+    }
+
+    .form-input:focus {
+      border-color: var(--coral);
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+    }
+
+    .eye-btn {
+      position: absolute;
+      right: 11px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      padding: 4px;
+    }
+
+    .eye-btn:hover {
+      color: var(--text);
+    }
+
+    .login-error {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger);
+      color: #fecaca;
+      font-size: 0.82rem;
+      padding: 9px 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+
+    .signin-btn {
+      width: 100%;
+      background: var(--coral);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.1s ease;
+      margin-top: 4px;
+    }
+
+    .signin-btn:hover {
+      background: var(--coral-hover);
+    }
+
+    .signin-btn:active {
+      transform: scale(0.99);
+    }
+
+    .login-footer-link {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 0.81rem;
+      color: var(--muted);
+    }
+
+    .login-footer-link a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .login-footer-link a:hover {
+      text-decoration: underline;
+    }
+
+    .install-hint {
+      margin-top: 20px;
+      font-size: 0.82rem;
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      opacity: 0.9;
+    }
+
+    .install-hint:hover {
+      opacity: 1;
+      text-decoration: underline;
+    }
+
+    /* =====================================================================
+       2. SHARED TOP HEADER (EXAM & PROFESSOR DASHBOARD)
+    ===================================================================== */
+    header.app-header {
       position: sticky;
       top: 0;
       z-index: 100;
@@ -76,11 +334,18 @@
       height: 10px;
       border-radius: 50%;
       background: var(--muted);
+      flex-shrink: 0;
     }
 
     .live-dot.active {
       background: var(--success);
       box-shadow: 0 0 10px var(--success);
+      animation: pulseDot 1.8s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
     }
 
     .exam-title {
@@ -157,12 +422,13 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     .pill {
       padding: 6px 12px;
       border-radius: 8px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
       background: var(--surface-alt);
       border: 1px solid var(--border);
@@ -180,7 +446,35 @@
       background: var(--danger-bg);
     }
 
-    /* Layout: Questions + Sidebar Navigator */
+    button.primary-btn, button.danger-btn, button.ghost-btn, button.success-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button.primary-btn:hover { background: var(--primary-hover); }
+    button.danger-btn { background: var(--danger); }
+    button.danger-btn:hover { background: var(--danger-hover); }
+    button.success-btn { background: var(--success); color: #052e16; }
+    button.success-btn:hover { background: #059669; color: #fff; }
+    button.ghost-btn {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button.ghost-btn:hover {
+      border-color: var(--primary);
+    }
+
+    /* =====================================================================
+       3. STUDENT EXAM LAYOUT
+    ===================================================================== */
     .layout {
       max-width: 1180px;
       width: 100%;
@@ -193,9 +487,7 @@
     }
 
     @media (max-width: 900px) {
-      .layout {
-        grid-template-columns: 1fr;
-      }
+      .layout { grid-template-columns: 1fr; }
     }
 
     .questions-column {
@@ -268,7 +560,6 @@
       flex-shrink: 0;
     }
 
-    /* Sticky Question Navigator (1 - 50) */
     .navigator-card {
       position: sticky;
       top: 84px;
@@ -330,46 +621,295 @@
       gap: 12px;
     }
 
-    button.primary-btn, button.danger-btn {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 12px 22px;
+    /* =====================================================================
+       4. PROFESSOR / TEACHER LIVE DASHBOARD
+    ===================================================================== */
+    .prof-container {
+      max-width: 1280px;
+      width: 100%;
+      margin: 24px auto 60px;
+      padding: 0 20px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .kpi-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .dash-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 14px 18px;
+      border-radius: 12px;
+    }
+
+    .dash-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .dash-tab {
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
       border-radius: 8px;
-      font-size: 0.95rem;
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s ease;
-      width: auto;
     }
 
-    button.primary-btn:hover {
-      background: var(--primary-hover);
+    .dash-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
     }
 
-    button.danger-btn {
-      background: var(--danger);
+    .dash-filters {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
     }
 
-    button.danger-btn:hover {
-      background: #dc2626;
+    .search-input {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      min-width: 220px;
+      outline: none;
     }
 
-    /* Fullscreen Overlays */
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+
+    table.roster-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.88rem;
+    }
+
+    .roster-table th {
+      background: rgba(15, 23, 42, 0.75);
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .roster-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .roster-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .roster-table tr:hover td {
+      background: rgba(59, 130, 246, 0.04);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .badge.live {
+      background: rgba(59, 130, 246, 0.16);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+    }
+
+    .badge.warn {
+      background: var(--warning-bg);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+
+    .badge.clean {
+      background: var(--success-bg);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+
+    .badge.flagged {
+      background: var(--danger-bg);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+
+    .mini-strikes {
+      display: inline-flex;
+      gap: 5px;
+    }
+
+    .mini-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .mini-dot.hit {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: #fca5a5;
+    }
+
+    .progress-track {
+      width: 110px;
+      height: 7px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+
+    /* Inspector Matrix */
+    .inspector-matrix {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 6px;
+      margin: 14px 0 20px;
+    }
+
+    @media (max-width: 640px) {
+      .inspector-matrix { grid-template-columns: repeat(5, 1fr); }
+    }
+
+    .matrix-cell {
+      padding: 8px 4px;
+      border-radius: 6px;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .matrix-cell.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #6ee7b7;
+    }
+
+    .matrix-cell.wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: #fca5a5;
+    }
+
+    .matrix-cell.current {
+      box-shadow: 0 0 0 2px #f59e0b;
+    }
+
+    .live-qa-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .live-qa-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.85rem;
+    }
+
+    .live-qa-item.active-q {
+      border-color: var(--warning);
+      background: rgba(245, 158, 11, 0.06);
+    }
+
+    /* =====================================================================
+       5. FULLSCREEN OVERLAYS & MODALS
+    ===================================================================== */
     .overlay {
       position: fixed;
       inset: 0;
-      background: rgba(11, 17, 32, 0.97);
-      backdrop-filter: blur(12px);
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(10px);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 20px;
       z-index: 9999;
-    }
-
-    .overlay.hidden {
-      display: none !important;
     }
 
     .modal {
@@ -378,13 +918,13 @@
       border-radius: 14px;
       max-width: 530px;
       width: 100%;
-      padding: 30px;
+      padding: 28px;
       text-align: center;
       box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65);
     }
 
     .modal.wide {
-      max-width: 680px;
+      max-width: 780px;
       text-align: left;
       max-height: 90vh;
       overflow-y: auto;
@@ -395,18 +935,18 @@
     }
 
     .modal-icon {
-      font-size: 2.6rem;
-      margin-bottom: 12px;
+      font-size: 2.5rem;
+      margin-bottom: 10px;
     }
 
-    .modal h1 {
-      font-size: 1.35rem;
+    .modal h1, .modal h2 {
+      font-size: 1.3rem;
       margin-bottom: 10px;
     }
 
     .modal p {
       color: var(--muted);
-      font-size: 0.93rem;
+      font-size: 0.91rem;
       line-height: 1.55;
       margin-bottom: 16px;
     }
@@ -416,10 +956,10 @@
       background: var(--bg);
       padding: 14px 18px;
       border-radius: 8px;
-      margin-bottom: 22px;
-      font-size: 0.86rem;
+      margin-bottom: 20px;
+      font-size: 0.85rem;
       color: var(--muted);
-      line-height: 1.72;
+      line-height: 1.7;
     }
 
     .rules-list li {
@@ -431,11 +971,11 @@
       border-radius: 8px;
       font-weight: 700;
       margin-bottom: 18px;
-      font-size: 0.95rem;
+      font-size: 0.93rem;
     }
 
     .status-banner.clean {
-      background: rgba(16, 185, 129, 0.15);
+      background: var(--success-bg);
       border: 1px solid var(--success);
       color: #6ee7b7;
     }
@@ -494,115 +1034,412 @@
 </head>
 <body>
 
-  <!-- Top Proctoring Header -->
-  <header>
-    <div class="exam-meta">
-      <span id="liveDot" class="live-dot"></span>
-      <div>
-        <div class="exam-title">Comprehensive 50-Item Examination</div>
-        <div id="fsStatusText" class="exam-sub">Strict Fullscreen &bull; Anti-Swipe &amp; Anti-Floating App Active</div>
+  <!-- =====================================================================
+       VIEW 1: KCP PORTAL LOGIN SCREEN
+  ===================================================================== -->
+  <section id="loginView" class="login-wrapper">
+    <div class="portal-header">
+      <!-- Institutional Crest SVG -->
+      <svg class="portal-crest" viewBox="0 0 120 130" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M60 6L108 26V64C108 95 86 115 60 124C34 115 12 95 12 64V26L60 6Z" fill="#1E3A8A" stroke="#F8FAFC" stroke-width="4"/>
+        <path d="M60 6L108 26V64C108 95 86 115 60 124V6Z" fill="#B91C1C"/>
+        <path d="M60 14L100 31V63C100 89 81 106 60 115C39 106 20 89 20 63V31L60 14Z" stroke="#FBBF24" stroke-width="2.5"/>
+        <!-- Crown & Book Emblem -->
+        <path d="M40 54L45 40L60 48L75 40L80 54H40Z" fill="#FBBF24"/>
+        <rect x="40" y="56" width="40" height="6" rx="2" fill="#FDE68A"/>
+        <rect x="38" y="66" width="44" height="22" rx="3" fill="#F8FAFC"/>
+        <line x1="60" y1="66" x2="60" y2="88" stroke="#1E3A8A" stroke-width="2"/>
+        <path d="M24 96C38 103 82 103 96 96L92 107C76 113 44 113 28 107L24 96Z" fill="#DC2626" stroke="#FBBF24" stroke-width="1.5"/>
+      </svg>
+      <div class="portal-title">KCP Portal</div>
+      <div class="portal-subtitle">Student information &middot; Event attendance &middot; Exams &amp; quizzes</div>
+    </div>
+
+    <div class="login-card">
+      <!-- Student / Teacher Role Switcher -->
+      <div class="role-tabs" role="tablist">
+        <button type="button" id="tabStudent" class="role-tab active" role="tab" aria-selected="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+          <span>Student</span>
+        </button>
+        <button type="button" id="tabTeacher" class="role-tab" role="tab" aria-selected="false">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+          </svg>
+          <span>Teacher</span>
+        </button>
       </div>
-    </div>
 
-    <!-- 3 Visible Violation Indicators -->
-    <div class="violation-bar" aria-label="Violation Strikes">
-      <span class="violation-bar-label">Violations:</span>
-      <div id="strike1" class="strike-slot">
-        <span class="dot"></span>
-        <span>1</span>
-      </div>
-      <div id="strike2" class="strike-slot">
-        <span class="dot"></span>
-        <span>2</span>
-      </div>
-      <div id="strike3" class="strike-slot">
-        <span class="dot"></span>
-        <span>3 (Auto-Submit)</span>
-      </div>
-    </div>
+      <form id="loginForm" class="login-body" autocomplete="off">
+        <button type="button" id="firstTimeBtn" class="first-time-toggle">
+          <span id="firstTimeArrow">&#9654;</span>
+          <span>First time signing in?</span>
+        </button>
 
-    <div class="header-right">
-      <span id="progressPill" class="pill">Answered: 0 / 50</span>
-      <span id="timerPill" class="pill timer">60:00</span>
-    </div>
-  </header>
-
-  <!-- Main Exam Layout -->
-  <div class="layout">
-    <main id="questionsColumn" class="questions-column"></main>
-
-    <aside class="navigator-card">
-      <div class="nav-title">Question Navigator (1–50)</div>
-      <div id="navGrid" class="nav-grid"></div>
-      <button id="sideSubmitBtn" class="primary-btn" style="width: 100%;">Submit Exam</button>
-    </aside>
-  </div>
-
-  <!-- 1. Start Exam Gate -->
-  <div id="startOverlay" class="overlay">
-    <div class="modal">
-      <div class="modal-icon">🎓</div>
-      <h1>Proctored Exam Instructions</h1>
-      <p>This 50-item exam runs in forced fullscreen mode. Maximum limit: <strong>3 violations</strong>.</p>
-      <ul class="rules-list">
-        <li>Exiting fullscreen mode (<code>Esc</code> / <code>F11</code>) triggers a violation.</li>
-        <li>Pressing the browser <strong>Back</strong> button or edge-swiping triggers a violation.</li>
-        <li>Swiping down to check <strong>notifications</strong> or control center triggers a violation.</li>
-        <li>Opening <strong>floating apps</strong>, chat heads, or split-screen triggers a violation.</li>
-        <li>Switching tabs/apps or pressing <strong>Volume</strong> buttons triggers a violation.</li>
-        <li><strong>Word &amp; text selection, copy, and paste</strong> are completely disabled.</li>
-        <li><strong>Reaching 3 violations automatically submits your exam.</strong></li>
-      </ul>
-      <button id="startExamBtn" class="primary-btn">Enter Fullscreen &amp; Start Exam</button>
-    </div>
-  </div>
-
-  <!-- 2. Strike 1 & Strike 2 Warning Modal -->
-  <div id="violationOverlay" class="overlay hidden">
-    <div class="modal alert">
-      <div class="modal-icon">⚠️</div>
-      <h1 style="color: #fca5a5;">Exam Violation Recorded</h1>
-      <p id="violationDetail">Unauthorized action detected.</p>
-      <p id="strikeWarningText" style="font-weight: 700; color: var(--text);"></p>
-      <button id="resumeExamBtn" class="danger-btn">Acknowledge &amp; Return to Fullscreen</button>
-    </div>
-  </div>
-
-  <!-- 3. Final Exam Submitted Receipt -->
-  <div id="submittedOverlay" class="overlay hidden">
-    <div class="modal wide">
-      <h1 id="submittedHeading">Exam Submitted</h1>
-      <div id="submittedBanner" class="status-banner"></div>
-
-      <div class="summary-grid">
-        <div class="summary-box">
-          <div class="lbl">Final Score</div>
-          <div id="subScoreVal" class="val">0 / 50 (0%)</div>
+        <div id="firstTimeBox" class="first-time-box hidden">
+          <div id="firstTimeStudentInfo">
+            <strong>Student Access:</strong> Enter your Student ID (e.g., <code>26270631</code>, <code>26270632</code>, or any valid ID) and any password to enter the 50-Item Proctored Exam.
+          </div>
+          <div id="firstTimeTeacherInfo" class="hidden">
+            <strong>Professor / Teacher Access:</strong> Use Teacher ID <code>PROF-001</code> and password <code>admin123</code> to open the Live Proctoring &amp; Exam Monitor Dashboard.
+          </div>
         </div>
-        <div class="summary-box">
-          <div class="lbl">Answered</div>
-          <div id="subAnsweredVal" class="val">0 / 50</div>
+
+        <div id="studentNameGroup" class="form-group">
+          <label class="form-label" for="studentNameInput">Student Full Name</label>
+          <input id="studentNameInput" class="form-input" type="text" placeholder="e.g. Juan Dela Cruz" />
         </div>
-        <div class="summary-box">
-          <div class="lbl">Violations</div>
-          <div id="subViolationsVal" class="val">0 / 3</div>
+
+        <div class="form-group">
+          <label id="idInputLabel" class="form-label" for="userIdInput">Student ID number</label>
+          <input id="userIdInput" class="form-input" type="text" placeholder="e.g. 26270631 or HS26-27-0643" required />
         </div>
-        <div class="summary-box">
-          <div class="lbl">Submitted At</div>
-          <div id="subTimeVal" class="val">--:--:--</div>
+
+        <div class="form-group">
+          <label class="form-label" for="passwordInput">Password</label>
+          <div class="input-wrap">
+            <input id="passwordInput" class="form-input" type="password" placeholder="Your password" required style="padding-right: 40px;" />
+            <button type="button" id="togglePwdBtn" class="eye-btn" aria-label="Toggle password visibility">
+              <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="loginError" class="login-error hidden"></div>
+
+        <button type="submit" class="signin-btn">Sign in</button>
+
+        <div class="login-footer-link">
+          Forgot your password? <a href="#" id="forgotPwdLink">Get a code by email.</a>
+        </div>
+      </form>
+    </div>
+
+    <div id="installPortalBtn" class="install-hint">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+      </svg>
+      <span>Install KCP Portal on this device</span>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       VIEW 2: STUDENT 50-ITEM PROCTORED EXAM
+  ===================================================================== -->
+  <section id="studentExamView" class="hidden">
+    <header class="app-header">
+      <div class="exam-meta">
+        <span id="liveDot" class="live-dot"></span>
+        <div>
+          <div class="exam-title">Comprehensive 50-Item Examination</div>
+          <div id="studentIdentitySub" class="exam-sub">Student: -- &bull; Strict Proctoring Active</div>
         </div>
       </div>
 
-      <h3 style="font-size: 0.95rem; margin-bottom: 6px;">Proctoring Violation Log</h3>
-      <ul id="finalAuditList" class="audit-list"></ul>
+      <!-- 3 Visible Violation Indicators -->
+      <div class="violation-bar" aria-label="Violation Strikes">
+        <span class="violation-bar-label">Violations:</span>
+        <div id="strike1" class="strike-slot">
+          <span class="dot"></span>
+          <span>1</span>
+        </div>
+        <div id="strike2" class="strike-slot">
+          <span class="dot"></span>
+          <span>2</span>
+        </div>
+        <div id="strike3" class="strike-slot">
+          <span class="dot"></span>
+          <span>3 (Auto-Submit)</span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <span id="progressPill" class="pill">Answered: 0 / 50</span>
+        <span id="timerPill" class="pill timer">60:00</span>
+      </div>
+    </header>
+
+    <div class="layout">
+      <main id="questionsColumn" class="questions-column"></main>
+
+      <aside class="navigator-card">
+        <div class="nav-title">Question Navigator (1&ndash;50)</div>
+        <div id="navGrid" class="nav-grid"></div>
+        <button id="sideSubmitBtn" class="primary-btn" style="width: 100%;">Submit Exam</button>
+      </aside>
     </div>
-  </div>
+
+    <!-- 1. Start Exam Gate -->
+    <div id="startOverlay" class="overlay">
+      <div class="modal">
+        <div class="modal-icon">&#127891;</div>
+        <h1>Proctored Exam Instructions</h1>
+        <p id="welcomeExamineeText">Welcome! This 50-item exam runs in forced fullscreen mode and streams live status to your Professor. Maximum limit: <strong>3 violations</strong>.</p>
+        <ul class="rules-list">
+          <li>Exiting fullscreen mode (<code>Esc</code> / <code>F11</code>) triggers a violation.</li>
+          <li>Pressing the browser <strong>Back</strong> button or edge-swiping triggers a violation.</li>
+          <li>Swiping down to check <strong>notifications</strong> or control center triggers a violation.</li>
+          <li>Opening <strong>floating apps</strong>, chat heads, or split-screen triggers a violation.</li>
+          <li>Switching tabs/apps or pressing <strong>Volume</strong> buttons triggers a violation.</li>
+          <li><strong>Word &amp; text selection, copy, and paste</strong> are completely disabled.</li>
+          <li><strong>Reaching 3 violations automatically submits your exam.</strong></li>
+        </ul>
+        <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+          <button id="cancelStartBtn" type="button" class="ghost-btn">Back to Login</button>
+          <button id="startExamBtn" type="button" class="primary-btn">Enter Fullscreen &amp; Start Exam</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Strike 1 & Strike 2 Warning Modal -->
+    <div id="violationOverlay" class="overlay hidden">
+      <div class="modal alert">
+        <div class="modal-icon">&#9888;&#65039;</div>
+        <h1 style="color: #fca5a5;">Exam Violation Recorded</h1>
+        <p id="violationDetail">Unauthorized action detected.</p>
+        <p id="strikeWarningText" style="font-weight: 700; color: var(--text);"></p>
+        <button id="resumeExamBtn" class="danger-btn">Acknowledge &amp; Return to Fullscreen</button>
+      </div>
+    </div>
+
+    <!-- 3. Final Exam Submitted Receipt -->
+    <div id="submittedOverlay" class="overlay hidden">
+      <div class="modal wide">
+        <h1 id="submittedHeading">Exam Submitted</h1>
+        <div id="submittedBanner" class="status-banner"></div>
+
+        <div class="summary-grid">
+          <div class="summary-box">
+            <div class="lbl">Final Score</div>
+            <div id="subScoreVal" class="val">0 / 50 (0%)</div>
+          </div>
+          <div class="summary-box">
+            <div class="lbl">Answered</div>
+            <div id="subAnsweredVal" class="val">0 / 50</div>
+          </div>
+          <div class="summary-box">
+            <div class="lbl">Violations</div>
+            <div id="subViolationsVal" class="val">0 / 3</div>
+          </div>
+          <div class="summary-box">
+            <div class="lbl">Submitted At</div>
+            <div id="subTimeVal" class="val">--:--:--</div>
+          </div>
+        </div>
+
+        <h3 style="font-size: 0.95rem; margin-bottom: 6px;">Proctoring Violation Log</h3>
+        <ul id="finalAuditList" class="audit-list"></ul>
+
+        <div style="margin-top: 20px; text-align: right;">
+          <button id="studentExitBtn" type="button" class="primary-btn">Return to KCP Portal Login</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       VIEW 3: PROFESSOR / TEACHER LIVE PROCTORING DASHBOARD
+  ===================================================================== -->
+  <section id="professorView" class="hidden">
+    <header class="app-header">
+      <div class="exam-meta">
+        <span class="live-dot active"></span>
+        <div>
+          <div class="exam-title">KCP Faculty Proctoring &amp; Live Exam Monitor</div>
+          <div id="profHeaderSub" class="exam-sub">Real-Time Student Answers &amp; Violation Tracking</div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <span id="syncModeBadge" class="pill" style="color: #6ee7b7;">&#9679; Live Browser Sync</span>
+        <button id="cloudConfigBtn" type="button" class="ghost-btn">Cloud Sync (GitHub)</button>
+        <button id="simulateStudentBtn" type="button" class="ghost-btn">+ Simulate Live Student</button>
+        <button id="profLogoutBtn" type="button" class="danger-btn">Sign out</button>
+      </div>
+    </header>
+
+    <div class="prof-container">
+      <!-- KPI Summary -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Active / Total Students</div>
+          <div id="kpiStudents" class="kpi-value">0</div>
+          <div id="kpiStudentsSub" class="kpi-sub">0 currently taking exam</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Average Live Score</div>
+          <div id="kpiAvgScore" class="kpi-value">0%</div>
+          <div id="kpiAvgSub" class="kpi-sub">Based on current answers</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Violations</div>
+          <div id="kpiViolations" class="kpi-value" style="color: #fcd34d;">0</div>
+          <div id="kpiViolationsSub" class="kpi-sub">Across all examinees</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Auto-Submitted (3/3)</div>
+          <div id="kpiFlagged" class="kpi-value" style="color: #fca5a5;">0</div>
+          <div id="kpiFlaggedSub" class="kpi-sub">Terminated by proctor</div>
+        </div>
+      </div>
+
+      <!-- Dashboard Toolbar -->
+      <div class="dash-toolbar">
+        <div class="dash-tabs">
+          <button type="button" class="dash-tab active" data-dtab="roster">Live Student Monitor</button>
+          <button type="button" class="dash-tab" data-dtab="violations">Live Violation Feed</button>
+          <button type="button" class="dash-tab" data-dtab="answerkey">50-Item Answer Key</button>
+        </div>
+
+        <div class="dash-filters">
+          <input id="profSearchInput" class="search-input" type="text" placeholder="Search Student ID or Name..." />
+          <select id="profStatusFilter" class="search-input" style="min-width: 165px;">
+            <option value="ALL">All Statuses</option>
+            <option value="IN_PROGRESS">In Progress (Live)</option>
+            <option value="HAS_VIOLATIONS">Has Violations (&ge;1)</option>
+            <option value="SUBMITTED">Submitted / Auto-Submitted</option>
+          </select>
+          <button id="clearRecordsBtn" type="button" class="ghost-btn" style="color: #fca5a5;">Clear Records</button>
+        </div>
+      </div>
+
+      <!-- TAB A: Live Student Roster Table -->
+      <div id="dashTabRoster" class="table-card">
+        <table class="roster-table">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Status</th>
+              <th>Currently Answering</th>
+              <th>Progress</th>
+              <th>Live Score</th>
+              <th>Violation Strikes</th>
+              <th>Live Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rosterTableBody">
+            <tr>
+              <td colspan="7" style="text-align: center; padding: 36px; color: var(--muted);">
+                No students active yet. Open this page in another tab and sign in as a <strong>Student</strong>, or click <strong>+ Simulate Live Student</strong> above.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- TAB B: Chronological Live Violation Feed -->
+      <div id="dashTabViolations" class="table-card hidden" style="padding: 20px;">
+        <h3 style="font-size: 1rem; margin-bottom: 12px;">Real-Time Violation Stream (All Students)</h3>
+        <ul id="globalViolationFeed" class="audit-list">
+          <li style="color: var(--muted); font-size: 0.88rem;">No violations recorded yet.</li>
+        </ul>
+      </div>
+
+      <!-- TAB C: 50-Item Answer Key -->
+      <div id="dashTabAnswerKey" class="table-card hidden" style="padding: 20px;">
+        <h3 style="font-size: 1rem; margin-bottom: 12px;">Comprehensive 50-Item Exam &mdash; Official Answer Key</h3>
+        <div id="answerKeyList" class="live-qa-list" style="max-height: 600px;"></div>
+      </div>
+    </div>
+
+    <!-- Live Student Exam Inspector Modal -->
+    <div id="inspectorModal" class="overlay hidden">
+      <div class="modal wide">
+        <div style="display: flex; justify-content: space-between; align-items: start; gap: 12px; margin-bottom: 14px;">
+          <div>
+            <h2 id="inspStudentTitle" style="margin-bottom: 4px;">Student Live Exam View</h2>
+            <div id="inspStudentMeta" style="font-size: 0.83rem; color: var(--muted);">ID: -- &bull; Status: --</div>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button id="inspForceSubmitBtn" type="button" class="danger-btn">Force Submit</button>
+            <button id="closeInspectorBtn" type="button" class="ghost-btn">Close</button>
+          </div>
+        </div>
+
+        <div class="summary-grid">
+          <div class="summary-box">
+            <div class="lbl">Active Question</div>
+            <div id="inspCurrentQ" class="val" style="color: #fcd34d;">Question 1</div>
+          </div>
+          <div class="summary-box">
+            <div class="lbl">Live Score</div>
+            <div id="inspScore" class="val">0 / 50 (0%)</div>
+          </div>
+          <div class="summary-box">
+            <div class="lbl">Answered</div>
+            <div id="inspAnswered" class="val">0 / 50</div>
+          </div>
+          <div class="summary-box">
+            <div class="lbl">Violations</div>
+            <div id="inspViolations" class="val">0 / 3</div>
+          </div>
+        </div>
+
+        <div style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--muted);">
+          Live Answer Map (1&ndash;50) &mdash; <span style="color: #6ee7b7;">Green = Correct</span> &middot; <span style="color: #fca5a5;">Red = Wrong</span> &middot; <span style="color: #fcd34d;">Gold Ring = Viewing Now</span>
+        </div>
+        <div id="inspectorMatrix" class="inspector-matrix"></div>
+
+        <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; margin-top: 12px;">
+          <div>
+            <h4 style="font-size: 0.88rem; margin-bottom: 8px;">Live Question &amp; Answer Stream</h4>
+            <div id="inspQaList" class="live-qa-list"></div>
+          </div>
+          <div>
+            <h4 style="font-size: 0.88rem; margin-bottom: 8px;">Violation Audit Log</h4>
+            <ul id="inspViolationList" class="audit-list" style="max-height: 360px; overflow-y: auto;"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Optional Firebase Cloud Sync Modal for Cross-Device GitHub Pages Monitoring -->
+    <div id="cloudModal" class="overlay hidden">
+      <div class="modal" style="text-align: left;">
+        <h2>Cross-Device Live Sync (GitHub Pages)</h2>
+        <p style="font-size: 0.85rem;">
+          By default, live monitoring syncs instantly across tabs/windows on the same browser. To monitor students taking the exam on <strong>separate phones or laptops</strong> via GitHub Pages, paste a free <strong>Firebase Realtime Database URL</strong> below:
+        </p>
+        <div class="form-group">
+          <label class="form-label" for="firebaseUrlInput">Firebase Realtime Database URL</label>
+          <input id="firebaseUrlInput" class="form-input" type="url" placeholder="https://your-project-default-rtdb.firebaseio.com" />
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+          <button id="closeCloudModalBtn" type="button" class="ghost-btn">Cancel</button>
+          <button id="saveCloudUrlBtn" type="button" class="primary-btn">Save &amp; Connect</button>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <script>
     (() => {
+      // Optional: Hardcode your Firebase Realtime Database URL here before uploading to GitHub
+      // Example: const DEFAULT_FIREBASE_URL = "https://kcp-exam-default-rtdb.firebaseio.com";
+      const DEFAULT_FIREBASE_URL = "";
+
+      const STORAGE_KEY = "kcp_proctor_sessions_v1";
+      const CLOUD_URL_KEY = "kcp_firebase_db_url_v1";
       const MAX_VIOLATIONS = 3;
       const EXAM_DURATION_SECONDS = 60 * 60;
       const COOLDOWN_MS = 850;
+
+      const PRESET_STUDENTS = {
+        "26270631": "Juan Dela Cruz",
+        "26270632": "Maria Clara Santos",
+        "26270633": "Mark Anthony Reyes",
+        "HS26-27-0643": "Angela Mae Bautista"
+      };
+
+      const PRESET_TEACHERS = {
+        "PROF-001": { pass: "admin123", name: "Prof. Roberto Mendoza" },
+        "TEACHER-01": { pass: "kcp2026", name: "Prof. Elena Cruz" },
+        "ADMIN": { pass: "admin123", name: "Department Chair" }
+      };
 
       // 50 Exam Questions
       const QUESTIONS = [
@@ -658,6 +1495,188 @@
         { q: "Which principle states that users should only be given the minimum access necessary to perform their job?", options: ["Defense in Depth", "Principle of Least Privilege", "Security by Obscurity", "Zero Trust Routing"], ans: 1 }
       ];
 
+      // ===================================================================
+      // LIVE REAL-TIME SYNC LAYER (LocalStorage + BroadcastChannel + Firebase)
+      // ===================================================================
+      const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("kcp_exam_channel_v1") : null;
+
+      function getCloudUrl() {
+        const saved = localStorage.getItem(CLOUD_URL_KEY) || DEFAULT_FIREBASE_URL;
+        return saved ? saved.replace(/\/+$/, "") : "";
+      }
+
+      function readAllSessions() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function writeAllSessions(sessions) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions));
+        if (channel) {
+          channel.postMessage({ type: "SYNC_UPDATE", timestamp: Date.now() });
+        }
+      }
+
+      async function saveStudentSession(studentRecord) {
+        const sessions = readAllSessions();
+        sessions[studentRecord.studentId] = studentRecord;
+        writeAllSessions(sessions);
+
+        const cloudUrl = getCloudUrl();
+        if (cloudUrl) {
+          try {
+            const safeKey = encodeURIComponent(studentRecord.studentId.replace(/[.#$\[\]]/g, "_"));
+            await fetch(`${cloudUrl}/sessions/${safeKey}.json`, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(studentRecord)
+            });
+          } catch (_) {}
+        }
+      }
+
+      async function pullCloudSessionsIfConfigured() {
+        const cloudUrl = getCloudUrl();
+        if (!cloudUrl) return;
+        try {
+          const res = await fetch(`${cloudUrl}/sessions.json`);
+          if (!res.ok) return;
+          const remoteData = await res.json();
+          if (remoteData && typeof remoteData === "object") {
+            const localData = readAllSessions();
+            const merged = { ...localData, ...remoteData };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+          }
+        } catch (_) {}
+      }
+
+      // ===================================================================
+      // VIEW & LOGIN CONTROLLER
+      // ===================================================================
+      const loginView = document.getElementById("loginView");
+      const studentExamView = document.getElementById("studentExamView");
+      const professorView = document.getElementById("professorView");
+
+      let selectedRole = "student";
+      let currentStudent = null;
+      let currentProfessor = null;
+
+      const tabStudent = document.getElementById("tabStudent");
+      const tabTeacher = document.getElementById("tabTeacher");
+      const idInputLabel = document.getElementById("idInputLabel");
+      const userIdInput = document.getElementById("userIdInput");
+      const studentNameGroup = document.getElementById("studentNameGroup");
+      const studentNameInput = document.getElementById("studentNameInput");
+      const passwordInput = document.getElementById("passwordInput");
+      const loginError = document.getElementById("loginError");
+      const firstTimeBtn = document.getElementById("firstTimeBtn");
+      const firstTimeBox = document.getElementById("firstTimeBox");
+      const firstTimeArrow = document.getElementById("firstTimeArrow");
+
+      function switchLoginRole(role) {
+        selectedRole = role;
+        loginError.classList.add("hidden");
+        if (role === "student") {
+          tabStudent.classList.add("active");
+          tabStudent.setAttribute("aria-selected", "true");
+          tabTeacher.classList.remove("active");
+          tabTeacher.setAttribute("aria-selected", "false");
+          idInputLabel.textContent = "Student ID number";
+          userIdInput.placeholder = "e.g. 26270631 or HS26-27-0643";
+          studentNameGroup.classList.remove("hidden");
+          document.getElementById("firstTimeStudentInfo").classList.remove("hidden");
+          document.getElementById("firstTimeTeacherInfo").classList.add("hidden");
+        } else {
+          tabTeacher.classList.add("active");
+          tabTeacher.setAttribute("aria-selected", "true");
+          tabStudent.classList.remove("active");
+          tabStudent.setAttribute("aria-selected", "false");
+          idInputLabel.textContent = "Teacher ID number";
+          userIdInput.placeholder = "e.g. PROF-001";
+          studentNameGroup.classList.add("hidden");
+          document.getElementById("firstTimeStudentInfo").classList.add("hidden");
+          document.getElementById("firstTimeTeacherInfo").classList.remove("hidden");
+        }
+      }
+
+      tabStudent.addEventListener("click", () => switchLoginRole("student"));
+      tabTeacher.addEventListener("click", () => switchLoginRole("teacher"));
+
+      firstTimeBtn.addEventListener("click", () => {
+        const isHidden = firstTimeBox.classList.toggle("hidden");
+        firstTimeArrow.innerHTML = isHidden ? "&#9654;" : "&#9660;";
+      });
+
+      document.getElementById("togglePwdBtn").addEventListener("click", () => {
+        const isPwd = passwordInput.type === "password";
+        passwordInput.type = isPwd ? "text" : "password";
+      });
+
+      document.getElementById("forgotPwdLink").addEventListener("click", (e) => {
+        e.preventDefault();
+        firstTimeBox.classList.remove("hidden");
+        firstTimeArrow.innerHTML = "&#9660;";
+      });
+
+      document.getElementById("installPortalBtn").addEventListener("click", () => {
+        alert("Tip: Use your browser's 'Add to Home Screen' or 'Install App' option to install KCP Portal on this device.");
+      });
+
+      document.getElementById("loginForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        loginError.classList.add("hidden");
+
+        const rawId = userIdInput.value.trim();
+        const pwd = passwordInput.value.trim();
+
+        if (!rawId || !pwd) {
+          loginError.textContent = "Please enter both your ID number and password.";
+          loginError.classList.remove("hidden");
+          return;
+        }
+
+        if (selectedRole === "student") {
+          const upperId = rawId.toUpperCase();
+          const typedName = studentNameInput.value.trim();
+          const resolvedName = typedName || PRESET_STUDENTS[upperId] || `Student (${upperId})`;
+
+          currentStudent = {
+            studentId: upperId,
+            studentName: resolvedName
+          };
+
+          enterStudentPortal();
+        } else {
+          const upperId = rawId.toUpperCase();
+          const teacherAcc = PRESET_TEACHERS[upperId];
+
+          if (teacherAcc && teacherAcc.pass !== pwd) {
+            loginError.textContent = "Invalid password for Teacher ID. (Hint: PROF-001 / admin123)";
+            loginError.classList.remove("hidden");
+            return;
+          }
+
+          if (!teacherAcc && pwd !== "admin123" && pwd !== "kcp2026") {
+            loginError.textContent = "Unrecognized Teacher credentials. Click 'First time signing in?' for demo login.";
+            loginError.classList.remove("hidden");
+            return;
+          }
+
+          currentProfessor = {
+            teacherId: upperId,
+            teacherName: teacherAcc ? teacherAcc.name : `Professor (${upperId})`
+          };
+
+          enterProfessorDashboard();
+        }
+      });
+
+      // ===================================================================
+      // STUDENT PROCTORED EXAM ENGINE (ALL ANTI-CHEATING RULES PRESERVED)
+      // ===================================================================
       let examActive = false;
       let examSubmitted = false;
       let fullscreenWasEntered = false;
@@ -668,14 +1687,13 @@
       let lastViolationAt = 0;
       let remainingSeconds = EXAM_DURATION_SECONDS;
       let timerInterval = null;
-      const userAnswers = new Array(QUESTIONS.length).fill(null);
+      let currentQuestionNum = 1;
+      let userAnswers = new Array(QUESTIONS.length).fill(null);
 
-      // Touch / Gesture Tracking State
       let touchStartX = 0;
       let touchStartY = 0;
       let touchInProgress = false;
 
-      // DOM Elements
       const questionsColumn = document.getElementById("questionsColumn");
       const navGrid = document.getElementById("navGrid");
       const startOverlay = document.getElementById("startOverlay");
@@ -686,7 +1704,7 @@
       const liveDot = document.getElementById("liveDot");
       const timerPill = document.getElementById("timerPill");
       const progressPill = document.getElementById("progressPill");
-      const fsStatusText = document.getElementById("fsStatusText");
+      const studentIdentitySub = document.getElementById("studentIdentitySub");
 
       const strikeSlots = [
         document.getElementById("strike1"),
@@ -694,8 +1712,93 @@
         document.getElementById("strike3")
       ];
 
-      // --- Render All 50 Questions & Navigator Buttons ---
+      function computeScore() {
+        let correctCount = 0;
+        let answeredCount = 0;
+        QUESTIONS.forEach((item, idx) => {
+          if (userAnswers[idx] !== null) {
+            answeredCount++;
+            if (userAnswers[idx] === item.ans) correctCount++;
+          }
+        });
+        const percentage = Math.round((correctCount / QUESTIONS.length) * 100);
+        return { correctCount, answeredCount, percentage };
+      }
+
+      function syncStudentLiveState(statusOverride) {
+        if (!currentStudent) return;
+        const { correctCount, answeredCount, percentage } = computeScore();
+        let status = statusOverride;
+        if (!status) {
+          if (examSubmitted) {
+            status = violations.length >= MAX_VIOLATIONS ? "AUTO_VIOLATION" : "SUBMITTED";
+          } else if (examActive) {
+            status = "IN_PROGRESS";
+          } else {
+            status = "WAITING";
+          }
+        }
+
+        const record = {
+          studentId: currentStudent.studentId,
+          studentName: currentStudent.studentName,
+          status,
+          currentQuestion: currentQuestionNum,
+          answers: [...userAnswers],
+          answeredCount,
+          correctCount,
+          percentage,
+          violations: [...violations],
+          remainingSeconds,
+          updatedAt: Date.now()
+        };
+
+        saveStudentSession(record);
+      }
+
+      function resetStudentExamState() {
+        examActive = false;
+        examSubmitted = false;
+        fullscreenWasEntered = false;
+        graceUntil = 0;
+        violations = [];
+        lastViolationAt = 0;
+        remainingSeconds = EXAM_DURATION_SECONDS;
+        currentQuestionNum = 1;
+        userAnswers = new Array(QUESTIONS.length).fill(null);
+
+        if (timerInterval) clearInterval(timerInterval);
+        timerPill.textContent = "60:00";
+        timerPill.classList.remove("low");
+        progressPill.textContent = `Answered: 0 / ${QUESTIONS.length}`;
+        liveDot.classList.remove("active");
+        strikeSlots.forEach((slot) => slot.classList.remove("triggered"));
+
+        violationOverlay.classList.add("hidden");
+        submittedOverlay.classList.add("hidden");
+        startOverlay.classList.remove("hidden");
+        document.body.classList.remove("exam-locked");
+
+        renderExam();
+      }
+
+      function enterStudentPortal() {
+        loginView.classList.add("hidden");
+        professorView.classList.add("hidden");
+        studentExamView.classList.remove("hidden");
+
+        resetStudentExamState();
+        studentIdentitySub.textContent = `${currentStudent.studentName} (${currentStudent.studentId}) • Strict Proctoring Active`;
+        document.getElementById("welcomeExamineeText").innerHTML =
+          `Welcome, <strong>${currentStudent.studentName}</strong> (<code>${currentStudent.studentId}</code>). This 50-item exam runs in forced fullscreen mode and streams live progress to your Professor. Maximum limit: <strong>3 violations</strong>.`;
+
+        syncStudentLiveState("WAITING");
+      }
+
       function renderExam() {
+        questionsColumn.innerHTML = "";
+        navGrid.innerHTML = "";
+
         const qFrag = document.createDocumentFragment();
         const navFrag = document.createDocumentFragment();
 
@@ -705,6 +1808,13 @@
           const card = document.createElement("section");
           card.className = "question-card";
           card.id = `question-${qNum}`;
+
+          card.addEventListener("mouseenter", () => {
+            if (examActive && !examSubmitted && currentQuestionNum !== qNum) {
+              currentQuestionNum = qNum;
+              syncStudentLiveState();
+            }
+          });
 
           const header = document.createElement("div");
           header.className = "q-header";
@@ -728,9 +1838,11 @@
 
             radio.addEventListener("change", () => {
               userAnswers[idx] = optIdx;
+              currentQuestionNum = qNum;
               card.classList.add("answered");
               document.getElementById(`nav-btn-${qNum}`).classList.add("done");
               updateProgress();
+              syncStudentLiveState();
             });
 
             const span = document.createElement("span");
@@ -752,6 +1864,8 @@
           navBtn.id = `nav-btn-${qNum}`;
           navBtn.textContent = String(qNum);
           navBtn.addEventListener("click", () => {
+            currentQuestionNum = qNum;
+            syncStudentLiveState();
             card.scrollIntoView({ behavior: "smooth", block: "start" });
           });
           navFrag.appendChild(navBtn);
@@ -786,12 +1900,19 @@
         baselineHeight = window.innerHeight;
       }
 
-      // --- 1. Strictly Block Word / Text Selection ---
-      document.addEventListener("selectstart", (e) => e.preventDefault());
-      document.addEventListener("dragstart", (e) => e.preventDefault());
-      document.addEventListener("contextmenu", (e) => e.preventDefault());
+      // 1. Strictly Block Word / Text Selection during active exam
+      document.addEventListener("selectstart", (e) => {
+        if (examActive && !examSubmitted) e.preventDefault();
+      });
+      document.addEventListener("dragstart", (e) => {
+        if (examActive && !examSubmitted) e.preventDefault();
+      });
+      document.addEventListener("contextmenu", (e) => {
+        if (examActive && !examSubmitted) e.preventDefault();
+      });
 
       document.addEventListener("selectionchange", () => {
+        if (!examActive || examSubmitted) return;
         const sel = window.getSelection();
         if (sel && sel.toString().length > 0) {
           sel.removeAllRanges();
@@ -806,7 +1927,7 @@
         });
       });
 
-      // --- 2. Fullscreen Helper ---
+      // 2. Fullscreen Helper
       function isFullscreen() {
         return Boolean(
           document.fullscreenElement ||
@@ -833,17 +1954,14 @@
                 .then(() => {
                   fullscreenWasEntered = true;
                   syncViewportBaseline();
-                  fsStatusText.textContent = "Fullscreen Active • Swipe & Floating Apps Locked";
                 })
                 .catch(() => {
                   syncViewportBaseline();
-                  fsStatusText.textContent = "Proctored Mode Active • Swipe & Floating Apps Locked";
                 });
             }
           }
         } catch (_) {
           syncViewportBaseline();
-          fsStatusText.textContent = "Proctored Mode Active • Swipe & Floating Apps Locked";
         }
       }
 
@@ -863,7 +1981,7 @@
       document.addEventListener("fullscreenchange", handleFullscreenChange);
       document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
 
-      // --- 3. Back Button / History Trap ---
+      // 3. Back Button / History Trap
       function trapBackNavigation() {
         try {
           history.pushState({ examLocked: true }, "", window.location.href);
@@ -876,7 +1994,7 @@
         recordViolation("Back Navigation Attempted", "Browser Back button or back-swipe gesture triggered.");
       });
 
-      // --- 4. Swipe Gestures (Notification Pull-Down & Floating App Edge Panels) ---
+      // 4. Swipe Gestures (Notification Pull-Down & Floating App Edge Panels)
       document.addEventListener("touchstart", (e) => {
         if (!examActive || examSubmitted) return;
         if (!e.touches || e.touches.length === 0) return;
@@ -885,7 +2003,6 @@
         touchStartX = e.touches[0].clientX;
         touchStartY = e.touches[0].clientY;
 
-        // 3+ finger gesture (used on mobile/tablets for floating windows, split-screen, or screenshots)
         if (e.touches.length >= 3) {
           recordViolation(
             "Multi-Finger System Gesture",
@@ -903,7 +2020,6 @@
         const deltaX = currentX - touchStartX;
         const deltaY = currentY - touchStartY;
 
-        // 1. Top-edge downward swipe -> Notification drawer / Control Center
         if (touchStartY <= 38 && deltaY > 24) {
           touchInProgress = false;
           recordViolation(
@@ -913,7 +2029,6 @@
           return;
         }
 
-        // 2. Left or Right edge inward swipe -> Floating App Sidebar / Edge Panel / Back Gesture
         const nearLeftEdge = touchStartX <= 26 && deltaX > 28;
         const nearRightEdge = touchStartX >= window.innerWidth - 26 && deltaX < -28;
         if (nearLeftEdge || nearRightEdge) {
@@ -925,7 +2040,6 @@
           return;
         }
 
-        // 3. Bottom-edge upward swipe -> App switcher / Floating dock
         if (touchStartY >= window.innerHeight - 28 && deltaY < -28) {
           touchInProgress = false;
           recordViolation(
@@ -939,7 +2053,6 @@
         touchInProgress = false;
       }, { passive: true });
 
-      // Fires immediately when the OS steals a touch gesture (notification shade, floating app sidebar, app switcher)
       document.addEventListener("touchcancel", () => {
         if (!examActive || examSubmitted || !touchInProgress) return;
         touchInProgress = false;
@@ -951,7 +2064,7 @@
         }
       }, { passive: true });
 
-      // --- 5. Floating Apps, Split-Screen Resize, Tab Switch & Focus Loss ---
+      // 5. Floating Apps, Split-Screen Resize, Tab Switch & Focus Loss
       document.addEventListener("visibilitychange", () => {
         if (!examActive || examSubmitted) return;
         if (document.hidden) {
@@ -959,7 +2072,6 @@
         }
       });
 
-      // Triggers when user opens/taps a floating app (Messenger bubble, Pop-up View, Slide Over) or pulls down notifications
       window.addEventListener("blur", () => {
         if (!examActive || examSubmitted || Date.now() < graceUntil) return;
         setTimeout(() => {
@@ -972,7 +2084,6 @@
         }, 80);
       });
 
-      // Triggers when split-screen or a docked floating window shrinks the exam viewport
       window.addEventListener("resize", () => {
         if (!examActive || examSubmitted || Date.now() < graceUntil) return;
         const widthDiff = Math.abs(window.innerWidth - baselineWidth);
@@ -987,24 +2098,14 @@
         }
       });
 
-      // --- 6. Volume Buttons & Restricted Keys ---
+      // 6. Volume Buttons & Restricted Keys
       const VOLUME_KEYS = new Set([
-        "AudioVolumeUp",
-        "AudioVolumeDown",
-        "AudioVolumeMute",
-        "VolumeUp",
-        "VolumeDown",
-        "VolumeMute"
+        "AudioVolumeUp", "AudioVolumeDown", "AudioVolumeMute",
+        "VolumeUp", "VolumeDown", "VolumeMute"
       ]);
 
       const BLOCKED_KEYS = new Set([
-        "Escape",
-        "F11",
-        "F12",
-        "PrintScreen",
-        "Meta",
-        "OS",
-        "ContextMenu"
+        "Escape", "F11", "F12", "PrintScreen", "Meta", "OS", "ContextMenu"
       ]);
 
       window.addEventListener("keydown", (e) => {
@@ -1045,7 +2146,7 @@
         }
       }, { capture: true });
 
-      // --- 7. Core Violation Engine (Auto-Submits at 3) ---
+      // 7. Core Violation Engine (Auto-Submits at 3)
       function recordViolation(type, detail) {
         if (!examActive || examSubmitted) return;
 
@@ -1060,6 +2161,8 @@
         if (strikeSlots[strikeNumber - 1]) {
           strikeSlots[strikeNumber - 1].classList.add("triggered");
         }
+
+        syncStudentLiveState();
 
         if (violations.length >= MAX_VIOLATIONS) {
           submitExam("AUTO_VIOLATION");
@@ -1076,16 +2179,17 @@
         violationOverlay.classList.remove("hidden");
       }
 
-      // --- 8. Submit & Auto-Grade 50-Item Exam ---
+      // 8. Submit & Auto-Grade 50-Item Exam
       function submitExam(reason) {
         if (examSubmitted) return;
         examSubmitted = true;
         examActive = false;
+        document.body.classList.remove("exam-locked");
         clearInterval(timerInterval);
         liveDot.classList.remove("active");
         violationOverlay.classList.add("hidden");
 
-        document.querySelectorAll("input, button").forEach((el) => {
+        document.querySelectorAll("#studentExamView input, #sideSubmitBtn, #questionsColumn button").forEach((el) => {
           el.disabled = true;
         });
 
@@ -1093,18 +2197,7 @@
           document.exitFullscreen().catch(() => {});
         }
 
-        let correctCount = 0;
-        let answeredCount = 0;
-        QUESTIONS.forEach((item, idx) => {
-          if (userAnswers[idx] !== null) {
-            answeredCount++;
-            if (userAnswers[idx] === item.ans) {
-              correctCount++;
-            }
-          }
-        });
-
-        const percentage = Math.round((correctCount / QUESTIONS.length) * 100);
+        const { correctCount, answeredCount, percentage } = computeScore();
         const heading = document.getElementById("submittedHeading");
         const banner = document.getElementById("submittedBanner");
 
@@ -1114,6 +2207,11 @@
           banner.className = "status-banner auto-violation";
           banner.textContent =
             "Your 50-item exam was automatically terminated and submitted because you reached 3 proctoring violations.";
+        } else if (reason === "FORCED_BY_PROFESSOR") {
+          heading.textContent = "Exam Submitted by Professor";
+          heading.style.color = "#fcd34d";
+          banner.className = "status-banner auto-violation";
+          banner.textContent = "Your exam session was closed and submitted by your Professor.";
         } else if (reason === "TIME_EXPIRED") {
           heading.textContent = "Exam Auto-Submitted (Time Expired)";
           banner.className = "status-banner auto-violation";
@@ -1149,17 +2247,19 @@
           });
         }
 
+        syncStudentLiveState(reason);
         submittedOverlay.classList.remove("hidden");
       }
 
-      // --- 9. Event Listeners ---
       document.getElementById("startExamBtn").addEventListener("click", () => {
         requestSafeFullscreen();
         trapBackNavigation();
         syncViewportBaseline();
         examActive = true;
+        document.body.classList.add("exam-locked");
         startOverlay.classList.add("hidden");
         liveDot.classList.add("active");
+        syncStudentLiveState("IN_PROGRESS");
 
         timerInterval = setInterval(() => {
           remainingSeconds--;
@@ -1167,13 +2267,19 @@
           const secs = String(remainingSeconds % 60).padStart(2, "0");
           timerPill.textContent = `${mins}:${secs}`;
 
-          if (remainingSeconds <= 60) {
-            timerPill.classList.add("low");
-          }
-          if (remainingSeconds <= 0) {
-            submitExam("TIME_EXPIRED");
-          }
+          if (remainingSeconds <= 60) timerPill.classList.add("low");
+          if (remainingSeconds <= 0) submitExam("TIME_EXPIRED");
         }, 1000);
+      });
+
+      document.getElementById("cancelStartBtn").addEventListener("click", () => {
+        studentExamView.classList.add("hidden");
+        loginView.classList.remove("hidden");
+      });
+
+      document.getElementById("studentExitBtn").addEventListener("click", () => {
+        studentExamView.classList.add("hidden");
+        loginView.classList.remove("hidden");
       });
 
       document.getElementById("resumeExamBtn").addEventListener("click", () => {
@@ -1194,7 +2300,449 @@
         }
       });
 
-      renderExam();
+      // ===================================================================
+      // PROFESSOR / TEACHER LIVE DASHBOARD CONTROLLER
+      // ===================================================================
+      let profPollingInterval = null;
+      let inspectedStudentId = null;
+
+      const rosterTableBody = document.getElementById("rosterTableBody");
+      const globalViolationFeed = document.getElementById("globalViolationFeed");
+      const profSearchInput = document.getElementById("profSearchInput");
+      const profStatusFilter = document.getElementById("profStatusFilter");
+      const inspectorModal = document.getElementById("inspectorModal");
+
+      function updateSyncBadge() {
+        const badge = document.getElementById("syncModeBadge");
+        if (getCloudUrl()) {
+          badge.innerHTML = "&#9679; Cloud + Browser Sync";
+          badge.style.color = "#6ee7b7";
+        } else {
+          badge.innerHTML = "&#9679; Live Browser Sync";
+          badge.style.color = "#93c5fd";
+        }
+      }
+
+      function renderAnswerKeyTab() {
+        const container = document.getElementById("answerKeyList");
+        container.innerHTML = "";
+        QUESTIONS.forEach((item, idx) => {
+          const div = document.createElement("div");
+          div.className = "live-qa-item";
+          div.innerHTML = `
+            <div style="font-weight: 700; margin-bottom: 4px;">Q${idx + 1}. ${item.q}</div>
+            <div style="color: #6ee7b7; font-size: 0.82rem;">Correct Answer: <strong>${String.fromCharCode(65 + item.ans)}. ${item.options[item.ans]}</strong></div>
+          `;
+          container.appendChild(div);
+        });
+      }
+
+      function formatStatusBadge(st) {
+        if (st.status === "AUTO_VIOLATION") {
+          return `<span class="badge flagged">Auto-Submitted (3/3)</span>`;
+        }
+        if (st.status === "SUBMITTED" || st.status === "MANUAL" || st.status === "TIME_EXPIRED" || st.status === "FORCED_BY_PROFESSOR") {
+          return `<span class="badge clean">Submitted</span>`;
+        }
+        if (st.violations && st.violations.length > 0) {
+          return `<span class="badge warn">In Progress (${st.violations.length}/3 Strikes)</span>`;
+        }
+        if (st.status === "WAITING") {
+          return `<span class="badge">Reading Instructions</span>`;
+        }
+        return `<span class="badge live">&#9679; Answering Live</span>`;
+      }
+
+      function refreshProfessorDashboard() {
+        if (professorView.classList.contains("hidden")) return;
+
+        const sessionsObj = readAllSessions();
+        const allStudents = Object.values(sessionsObj).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+        // Update KPIs
+        const activeCount = allStudents.filter((s) => s.status === "IN_PROGRESS" || s.status === "WAITING").length;
+        const totalViolations = allStudents.reduce((acc, s) => acc + (s.violations ? s.violations.length : 0), 0);
+        const flaggedCount = allStudents.filter((s) => s.status === "AUTO_VIOLATION").length;
+        const avgPct = allStudents.length
+          ? Math.round(allStudents.reduce((acc, s) => acc + (s.percentage || 0), 0) / allStudents.length)
+          : 0;
+
+        document.getElementById("kpiStudents").textContent = String(allStudents.length);
+        document.getElementById("kpiStudentsSub").textContent = `${activeCount} currently active in exam`;
+        document.getElementById("kpiAvgScore").textContent = `${avgPct}%`;
+        document.getElementById("kpiViolations").textContent = String(totalViolations);
+        document.getElementById("kpiFlagged").textContent = String(flaggedCount);
+
+        // Filter Roster
+        const query = profSearchInput.value.trim().toLowerCase();
+        const filterVal = profStatusFilter.value;
+
+        const filtered = allStudents.filter((s) => {
+          const matchesText =
+            !query ||
+            s.studentId.toLowerCase().includes(query) ||
+            s.studentName.toLowerCase().includes(query);
+
+          if (!matchesText) return false;
+          if (filterVal === "IN_PROGRESS") return s.status === "IN_PROGRESS" || s.status === "WAITING";
+          if (filterVal === "HAS_VIOLATIONS") return (s.violations ? s.violations.length : 0) > 0;
+          if (filterVal === "SUBMITTED") {
+            return ["SUBMITTED", "MANUAL", "AUTO_VIOLATION", "TIME_EXPIRED", "FORCED_BY_PROFESSOR"].includes(s.status);
+          }
+          return true;
+        });
+
+        // Render Roster Table
+        if (filtered.length === 0) {
+          rosterTableBody.innerHTML = `
+            <tr>
+              <td colspan="7" style="text-align: center; padding: 34px; color: var(--muted);">
+                No matching student records found. Open a second browser tab as a <strong>Student</strong> or click <strong>+ Simulate Live Student</strong>.
+              </td>
+            </tr>
+          `;
+        } else {
+          rosterTableBody.innerHTML = "";
+          filtered.forEach((s) => {
+            const vCount = s.violations ? s.violations.length : 0;
+            const answered = s.answeredCount || 0;
+            const pct = Math.round((answered / QUESTIONS.length) * 100);
+            const lastChoiceIdx = Array.isArray(s.answers) ? s.answers[(s.currentQuestion || 1) - 1] : null;
+            const lastChoiceLabel =
+              lastChoiceIdx !== null && lastChoiceIdx !== undefined
+                ? `Selected: <strong>${String.fromCharCode(65 + lastChoiceIdx)}</strong>`
+                : `<span style="color: var(--muted);">Viewing...</span>`;
+
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td>
+                <div style="font-weight: 700;">${s.studentName}</div>
+                <div style="font-size: 0.78rem; color: var(--muted); font-family: monospace;">${s.studentId}</div>
+              </td>
+              <td>${formatStatusBadge(s)}</td>
+              <td>
+                <div style="font-weight: 600; color: #fcd34d;">Question #${s.currentQuestion || 1}</div>
+                <div style="font-size: 0.78rem;">${lastChoiceLabel}</div>
+              </td>
+              <td>
+                <div style="font-size: 0.82rem; font-weight: 600;">${answered} / ${QUESTIONS.length}</div>
+                <div class="progress-track"><div class="progress-fill" style="width: ${pct}%;"></div></div>
+              </td>
+              <td>
+                <div style="font-weight: 700;">${s.correctCount || 0} / ${QUESTIONS.length}</div>
+                <div style="font-size: 0.78rem; color: var(--muted);">${s.percentage || 0}%</div>
+              </td>
+              <td>
+                <div class="mini-strikes">
+                  <span class="mini-dot ${vCount >= 1 ? "hit" : ""}">1</span>
+                  <span class="mini-dot ${vCount >= 2 ? "hit" : ""}">2</span>
+                  <span class="mini-dot ${vCount >= 3 ? "hit" : ""}">3</span>
+                </div>
+              </td>
+              <td>
+                <button type="button" class="primary-btn inspect-btn" data-sid="${s.studentId}" style="padding: 7px 12px; font-size: 0.8rem;">
+                  Inspect Live
+                </button>
+              </td>
+            `;
+            rosterTableBody.appendChild(tr);
+          });
+
+          rosterTableBody.querySelectorAll(".inspect-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              openStudentInspector(btn.getAttribute("data-sid"));
+            });
+          });
+        }
+
+        // Render Global Violation Feed
+        const allViolations = [];
+        allStudents.forEach((s) => {
+          (s.violations || []).forEach((v) => {
+            allViolations.push({
+              studentId: s.studentId,
+              studentName: s.studentName,
+              ...v
+            });
+          });
+        });
+
+        if (allViolations.length === 0) {
+          globalViolationFeed.innerHTML = `<li style="color: var(--muted); font-size: 0.88rem;">No proctoring violations recorded across any student.</li>`;
+        } else {
+          globalViolationFeed.innerHTML = "";
+          allViolations.forEach((v) => {
+            const li = document.createElement("li");
+            li.className = "audit-item";
+            li.innerHTML = `
+              <div>
+                <strong>${v.studentName} (${v.studentId}) &mdash; Strike ${v.strikeNumber}: ${v.type}</strong>
+                <div style="color: var(--muted); font-size: 0.8rem;">${v.detail}</div>
+              </div>
+              <span style="font-family: monospace; color: var(--muted); white-space: nowrap;">${v.timestamp}</span>
+            `;
+            globalViolationFeed.appendChild(li);
+          });
+        }
+
+        // Keep Live Inspector Modal refreshed in real time if open
+        if (inspectedStudentId && !inspectorModal.classList.contains("hidden")) {
+          renderInspectorContent(inspectedStudentId);
+        }
+      }
+
+      function openStudentInspector(studentId) {
+        inspectedStudentId = studentId;
+        renderInspectorContent(studentId);
+        inspectorModal.classList.remove("hidden");
+      }
+
+      function renderInspectorContent(studentId) {
+        const sessions = readAllSessions();
+        const s = sessions[studentId];
+        if (!s) return;
+
+        document.getElementById("inspStudentTitle").textContent = `${s.studentName} — Live Exam Monitor`;
+        document.getElementById("inspStudentMeta").textContent =
+          `Student ID: ${s.studentId} • Last Active: ${new Date(s.updatedAt || Date.now()).toLocaleTimeString()}`;
+        document.getElementById("inspCurrentQ").textContent = `Question #${s.currentQuestion || 1}`;
+        document.getElementById("inspScore").textContent = `${s.correctCount || 0} / ${QUESTIONS.length} (${s.percentage || 0}%)`;
+        document.getElementById("inspAnswered").textContent = `${s.answeredCount || 0} / ${QUESTIONS.length}`;
+        document.getElementById("inspViolations").textContent = `${(s.violations || []).length} / ${MAX_VIOLATIONS}`;
+
+        // 50-item Live Matrix
+        const matrix = document.getElementById("inspectorMatrix");
+        matrix.innerHTML = "";
+        QUESTIONS.forEach((item, idx) => {
+          const qNum = idx + 1;
+          const ans = Array.isArray(s.answers) ? s.answers[idx] : null;
+          const cell = document.createElement("div");
+          cell.className = "matrix-cell";
+          if (ans !== null && ans !== undefined) {
+            cell.classList.add(ans === item.ans ? "correct" : "wrong");
+          }
+          if (qNum === (s.currentQuestion || 1)) {
+            cell.classList.add("current");
+          }
+          cell.textContent = `${qNum}${ans !== null && ans !== undefined ? ":" + String.fromCharCode(65 + ans) : ""}`;
+          matrix.appendChild(cell);
+        });
+
+        // Question-by-Question Live Answers
+        const qaList = document.getElementById("inspQaList");
+        qaList.innerHTML = "";
+        QUESTIONS.forEach((item, idx) => {
+          const qNum = idx + 1;
+          const ans = Array.isArray(s.answers) ? s.answers[idx] : null;
+          const isCurrent = qNum === (s.currentQuestion || 1);
+          const div = document.createElement("div");
+          div.className = `live-qa-item ${isCurrent ? "active-q" : ""}`;
+
+          let studentAnswerHtml = `<span style="color: var(--muted);">Not answered yet</span>`;
+          if (ans !== null && ans !== undefined) {
+            const isCorrect = ans === item.ans;
+            studentAnswerHtml = `<span style="color: ${isCorrect ? "#6ee7b7" : "#fca5a5"}; font-weight: 700;">
+              ${String.fromCharCode(65 + ans)}. ${item.options[ans]} (${isCorrect ? "Correct" : "Wrong"})
+            </span>`;
+          }
+
+          div.innerHTML = `
+            <div style="display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px;">
+              <strong>Q${qNum}. ${item.q}</strong>
+              ${isCurrent ? `<span class="badge warn" style="flex-shrink:0;">Viewing Now</span>` : ""}
+            </div>
+            <div style="font-size: 0.81rem;">Student Answer: ${studentAnswerHtml}</div>
+          `;
+          qaList.appendChild(div);
+        });
+
+        // Violation Audit List
+        const vList = document.getElementById("inspViolationList");
+        vList.innerHTML = "";
+        if (!s.violations || s.violations.length === 0) {
+          vList.innerHTML = `<li style="color: var(--muted); font-size: 0.84rem;">Clean record — 0 violations.</li>`;
+        } else {
+          s.violations.forEach((v) => {
+            const li = document.createElement("li");
+            li.className = "audit-item";
+            li.innerHTML = `
+              <div>
+                <strong>Strike ${v.strikeNumber}: ${v.type}</strong>
+                <div style="color: var(--muted); font-size: 0.78rem;">${v.detail}</div>
+              </div>
+              <span style="font-family: monospace; color: var(--muted);">${v.timestamp}</span>
+            `;
+            vList.appendChild(li);
+          });
+        }
+      }
+
+      function enterProfessorDashboard() {
+        loginView.classList.add("hidden");
+        studentExamView.classList.add("hidden");
+        professorView.classList.remove("hidden");
+
+        document.getElementById("profHeaderSub").textContent =
+          `Logged in as ${currentProfessor.teacherName} (${currentProfessor.teacherId}) • Live Proctoring Active`;
+
+        updateSyncBadge();
+        renderAnswerKeyTab();
+        pullCloudSessionsIfConfigured().then(refreshProfessorDashboard);
+
+        if (profPollingInterval) clearInterval(profPollingInterval);
+        profPollingInterval = setInterval(async () => {
+          await pullCloudSessionsIfConfigured();
+          refreshProfessorDashboard();
+        }, 1500);
+      }
+
+      // Professor Dashboard Event Listeners
+      document.querySelectorAll(".dash-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".dash-tab").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const target = btn.getAttribute("data-dtab");
+          document.getElementById("dashTabRoster").classList.toggle("hidden", target !== "roster");
+          document.getElementById("dashTabViolations").classList.toggle("hidden", target !== "violations");
+          document.getElementById("dashTabAnswerKey").classList.toggle("hidden", target !== "answerkey");
+        });
+      });
+
+      profSearchInput.addEventListener("input", refreshProfessorDashboard);
+      profStatusFilter.addEventListener("change", refreshProfessorDashboard);
+
+      document.getElementById("closeInspectorBtn").addEventListener("click", () => {
+        inspectedStudentId = null;
+        inspectorModal.classList.add("hidden");
+      });
+
+      document.getElementById("inspForceSubmitBtn").addEventListener("click", () => {
+        if (!inspectedStudentId) return;
+        const sessions = readAllSessions();
+        if (sessions[inspectedStudentId]) {
+          sessions[inspectedStudentId].status = "FORCED_BY_PROFESSOR";
+          sessions[inspectedStudentId].updatedAt = Date.now();
+          saveStudentSession(sessions[inspectedStudentId]);
+          refreshProfessorDashboard();
+        }
+      });
+
+      document.getElementById("clearRecordsBtn").addEventListener("click", () => {
+        if (confirm("Clear all student exam and violation records from this dashboard?")) {
+          localStorage.removeItem(STORAGE_KEY);
+          if (channel) channel.postMessage({ type: "SYNC_UPDATE" });
+          refreshProfessorDashboard();
+        }
+      });
+
+      // Demo / Simulation Generator for Instant Live Testing
+      document.getElementById("simulateStudentBtn").addEventListener("click", () => {
+        const samplePool = [
+          { id: "26270632", name: "Maria Clara Santos" },
+          { id: "26270633", name: "Mark Anthony Reyes" },
+          { id: "HS26-27-0643", name: "Angela Mae Bautista" },
+          { id: "26270645", name: "Carlo Miguel Navarro" }
+        ];
+        const sessions = readAllSessions();
+        const pick = samplePool.find((s) => !sessions[s.id]) || {
+          id: "2627" + Math.floor(1000 + Math.random() * 9000),
+          name: "Demo Student " + Math.floor(10 + Math.random() * 89)
+        };
+
+        const answers = new Array(QUESTIONS.length).fill(null);
+        const answeredCount = Math.floor(8 + Math.random() * 25);
+        let correctCount = 0;
+        for (let i = 0; i < answeredCount; i++) {
+          const isRight = Math.random() > 0.25;
+          const chosen = isRight ? QUESTIONS[i].ans : (QUESTIONS[i].ans + 1) % 4;
+          answers[i] = chosen;
+          if (chosen === QUESTIONS[i].ans) correctCount++;
+        }
+
+        const sampleViolations = [];
+        if (Math.random() > 0.35) {
+          sampleViolations.push({
+            strikeNumber: 1,
+            type: "Floating App / Notification Focus Loss",
+            detail: "Exam window lost focus (floating app opened or notification checked).",
+            timestamp: new Date().toLocaleTimeString()
+          });
+        }
+
+        const simRecord = {
+          studentId: pick.id,
+          studentName: pick.name,
+          status: "IN_PROGRESS",
+          currentQuestion: Math.min(50, answeredCount + 1),
+          answers,
+          answeredCount,
+          correctCount,
+          percentage: Math.round((correctCount / QUESTIONS.length) * 100),
+          violations: sampleViolations,
+          remainingSeconds: 2940,
+          updatedAt: Date.now()
+        };
+
+        saveStudentSession(simRecord);
+        refreshProfessorDashboard();
+      });
+
+      // Cloud Sync Modal Controls
+      const cloudModal = document.getElementById("cloudModal");
+      document.getElementById("cloudConfigBtn").addEventListener("click", () => {
+        document.getElementById("firebaseUrlInput").value = getCloudUrl();
+        cloudModal.classList.remove("hidden");
+      });
+
+      document.getElementById("closeCloudModalBtn").addEventListener("click", () => {
+        cloudModal.classList.add("hidden");
+      });
+
+      document.getElementById("saveCloudUrlBtn").addEventListener("click", () => {
+        const val = document.getElementById("firebaseUrlInput").value.trim().replace(/\/+$/, "");
+        if (val) {
+          localStorage.setItem(CLOUD_URL_KEY, val);
+        } else {
+          localStorage.removeItem(CLOUD_URL_KEY);
+        }
+        updateSyncBadge();
+        cloudModal.classList.add("hidden");
+        pullCloudSessionsIfConfigured().then(refreshProfessorDashboard);
+      });
+
+      document.getElementById("profLogoutBtn").addEventListener("click", () => {
+        if (profPollingInterval) clearInterval(profPollingInterval);
+        professorView.classList.add("hidden");
+        loginView.classList.remove("hidden");
+      });
+
+      // Cross-Tab Instant Storage & BroadcastChannel Listeners
+      window.addEventListener("storage", (e) => {
+        if (e.key === STORAGE_KEY) {
+          refreshProfessorDashboard();
+          // Also check if Professor triggered Force Submit on active student
+          if (currentStudent && examActive && !examSubmitted) {
+            const sessions = readAllSessions();
+            const me = sessions[currentStudent.studentId];
+            if (me && me.status === "FORCED_BY_PROFESSOR") {
+              submitExam("FORCED_BY_PROFESSOR");
+            }
+          }
+        }
+      });
+
+      if (channel) {
+        channel.onmessage = () => {
+          refreshProfessorDashboard();
+          if (currentStudent && examActive && !examSubmitted) {
+            const sessions = readAllSessions();
+            const me = sessions[currentStudent.studentId];
+            if (me && me.status === "FORCED_BY_PROFESSOR") {
+              submitExam("FORCED_BY_PROFESSOR");
+            }
+          }
+        };
+      }
     })();
   </script>
 </body>
